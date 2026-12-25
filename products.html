@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">   
+    <title>Perfumy-Products</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="font-serif text-center bg-pink-100">
+
+    <nav class="bg-purple-600 p-4 flex justify-between items-center">
+        <a href="index.html" class="text-white text-2xl font-bold">Perfumy</a>
+        <div>
+            <a href="index.html" class="text-amber-50 hover:text-black mx-3">Home</a>
+            <a href="products.html" class="text-amber-50 hover:text-black mx-3">Products</a>
+            <a href="about.html" class="text-amber-50 hover:text-black mx-3">About Us</a>
+            <a href="contact.html" class="text-amber-50 hover:text-black mx-3">Contact Us</a>
+        </div>
+    </nav>
+
+    <div class="p-12 text-center">
+            <input id="search" type="text" placeholder="search" class="w-3/4 p-3 border-2 border-purple-600 rounded">
+        </div>
+
+    <section id="productGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2 px-6 mt-8 text-left"></section>
+        
+
+    <div id ="pages" class="flex justify-center gap-2 my-8"></div>
+
+    <footer class="bg-purple-600 text-white text-center p-6 mt-8">
+        <h3 class="font-bold text-lg">Perfumy</h3>
+        <div class="flex justify-center gap-6 my-3">
+            <a href="index.html" class="text-amber-50 hover:text-black mx-3">Home</a>
+            <a href="products.html" class="text-amber-50 hover:text-black mx-3">Products</a>
+            <a href="about.html" class="text-amber-50 hover:text-black mx-3">About Us</a>
+            <a href="contact.html" class="text-amber-50 hover:text-black mx-3">Contact Us</a>
+        </div>
+            <p>+91 6789543256 | perfumy@gmail.com</p>
+            <p>Customer Support: Mon-Sat, 9:00 AM - 6:00 PM | Free shipping on orders above ₹999</p>
+        </footer>   
+
+
+    <script>
+        let products = [];
+        const params = new URLSearchParams(location.search);
+        const limit = Number(params.get("limit")) || 10;
+        let page = Number(params.get("page")) || 1;
+        const searchBox = document.getElementById("search");
+        searchBox.value = params.get("search") || "";
+
+        function showProducts() {
+            const text = searchBox.value.toLowerCase();
+            const list = products.filter(p => p.name.toLowerCase().includes(text));
+            const start = (page - 1) * limit;
+        
+
+            document.getElementById("productGrid").innerHTML = list.slice(start, start + limit).map(p => `
+            <div class="flex flex-col border-2 border-fuchsia-200 overflow-hidden bg-white">
+                <img src="${p.image}" alt="${p.name}" class="w-full aspect-square object-cover">
+                <div class="p-3 flex flex-col flex-1">
+                    <h3 class="font-semibold">${p.name}</h3>
+                    <p class="text-sm">${p.desc}</p>
+                    <p class="font-bold">₹${p.price}</p>
+                    <a href="contact.html?product=${encodeURIComponent(p.name)}" class="mt-auto block text-center bg-purple-200 rounded-full py-1 hover:bg-purple-300">Order Now</a>
+                </div>
+            </div>` ).join("") || "No products found";
+        
+
+        const total = Math.ceil(list.length / limit);
+        const button = (n, label) => `<a href="?page=${n}&limit=${limit}&search=${encodeURIComponent(searchBox.value)}" class="px-4 py-2 rounded-full text-white ${n === page ? "bg-fuchsia-800" : "bg-fuchsia-400"}">${label}</a>`;
+
+        let buttons ="";
+        if (page > 1) buttons += button(page - 1, "Previous");
+        for (let n = 1; n <= total; n++) buttons += button(n, n);
+        if (page < total) buttons += button(page + 1, "Next");
+        document.getElementById("pages").innerHTML = buttons;
+        }
+
+        searchBox.addEventListener("input", () => {
+          page = 1;
+          showProducts();
+        });
+
+        fetch("products.json")
+            .then(response => response.json())
+            .then(data => { 
+
+                products = data.sort(() => Math.random() - 0.5);
+
+                showProducts();
+            })
+            .catch(error => console.log(error));
+        </script>
+</body>
+</html>
